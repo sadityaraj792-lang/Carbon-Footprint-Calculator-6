@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonWise - Carbon Footprint Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f7f2;
+    color: #26352b;
+}
+
+header {
+    background: #176b4a;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 { font-size: 30px; }
+header p { margin-top: 8px; }
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: 30px auto;
+}
+
+.hero {
+    text-align: center;
+    padding: 25px;
+    background: #dff3e5;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.hero h2 {
+    color: #176b4a;
+    margin-bottom: 12px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000012;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #176b4a;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    background: #176b4a;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 20px;
+}
+
+button:hover { background: #105437; }
+
+.result { display: none; }
+
+.total {
+    background: #e0f3e5;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.total h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.total h1 {
+    color: #176b4a;
+    font-size: 38px;
+}
+
+.bar-container {
+    background: #e5e5e5;
+    height: 14px;
+    border-radius: 10px;
+    margin: 10px 0 18px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    background: #28a267;
+    border-radius: 10px;
+}
+
+.category { margin-top: 20px; }
+
+.actions li {
+    margin: 13px 0;
+    line-height: 1.5;
+}
+
+.note {
+    color: #65736a;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+footer {
+    background: #176b4a;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 35px;
+}
+
+@media(max-width:600px) {
+    .container { width: 94%; }
+    header h1 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌿 Carbon Footprint Calculator</h1>
+    <p>Calculate Your Carbon Emissions & Save Our Planet</p>
+</header>
+
+<div class="container">
+
+<div class="hero">
+    <h2>Welcome to CarbonWise 🌎</h2>
+    <p>Understand your daily carbon emissions.
+    Calculate your footprint and find ways to reduce it.</p>
+</div>
+
+<div class="card" id="formSection">
+
+<h2>Enter Your Lifestyle Details</h2>
+
+<label>Number of people sharing electricity</label>
+<input type="number" id="people" value="1" min="1">
+
+<label>Transport Type</label>
+<select id="transport">
+    <option value="car">Petrol / Diesel Car</option>
+    <option value="bike">Motorcycle / Scooter</option>
+    <option value="bus" selected>Bus</option>
+    <option value="train">Train / Metro</option>
+    <option value="cycle">Walking / Bicycle</option>
+</select>
+
+<label>Distance travelled per week (KM)</label>
+<input type="number" id="distance" value="35" min="0">
+
+<label>Food / Diet Type</label>
+<select id="diet">
+    <option value="plant">Plant Based</option>
+    <option value="vegetarian" selected>Vegetarian</option>
+    <option value="mixed">Mixed Diet</option>
+    <option value="meat">Meat Heavy</option>
+</select>
+
+<label>Monthly Electricity Consumption (kWh)</label>
+<input type="number" id="electricity" value="120" min="0">
+
+<label>Monthly Shopping Spending (₹)</label>
+<input type="number" id="shopping" value="3000" min="0">
+
+<label>Shopping Habits</label>
+<select id="shoppingStyle">
+    <option value="low">Rarely Buy New Items</option>
+    <option value="medium" selected>Sometimes Buy New Items</option>
+    <option value="high">Frequently Buy New Items</option>
+</select>
+
+<button onclick="calculateFootprint()">Calculate My Footprint</button>
+
+</div>
+
+<div class="card result" id="resultSection">
+
+<h2>🌍 Your Carbon Footprint Report</h2>
+
+<div class="total">
+    <h3>Your Annual Carbon Footprint</h3>
+    <h1 id="total">0</h1>
+    <p>Tonnes CO₂e / Year</p>
+    <p id="comparison"></p>
+</div>
+
+<h2 style="margin-top:25px;">Emission Breakdown</h2>
+<div id="breakdown"></div>
+
+<p class="note">
+India and global values are broad reference averages.
+This calculator covers selected lifestyle activities only.
+Results are educational estimates, not certified measurements.
+</p>
+
+<button onclick="showPlan()">View Reduction Plan →</button>
+<button onclick="editDetails()" style="background:#68776d;">Edit Details</button>
+
+</div>
+
+<div class="card result" id="planSection">
+
+<h2>🌱 Your Top 5 Reduction Actions</h2>
+
+<div class="total">
+    <h3>Potential Annual Carbon Saving</h3>
+    <h1 id="saving">0</h1>
+    <p>Tonnes CO₂e / Year</p>
+</div>
+
+<ol class="actions" id="actions"></ol>
+
+<p class="note">
+Savings are estimates. Actions may overlap and are not guaranteed.
+</p>
+
+<button onclick="backToReport()">← Back to Report</button>
+<button onclick="restart()" style="background:#68776d;">Start Again</button>
+
+</div>
+
+</div>
+
+<footer>
+<p>🌿 CarbonWise | Climate & Sustainability Project</p>
+<p>Save Energy • Reduce Carbon • Protect Earth</p>
+</footer>
+
+<script>
+
+const factors = {
+    transport: {
+        car: 0.192,
+        bike: 0.072,
+        bus: 0.089,
+        train: 0.041,
+        cycle: 0
+    },
+
+    diet: {
+        plant: 3,
+        vegetarian: 4,
+        mixed: 5.5,
+        meat: 7
+    },
+
+    electricity: 0.675,
+
+    shopping: 0.00018,
+
+    shoppingStyle: {
+        low: 0.7,
+        medium: 1,
+        high: 1.35
+    }
+};
+
+let emissions = {};
+let totalEmission = 0;
+
+function calculateFootprint() {
+
+    let people = Number(document.getElementById("people").value);
+    let distance = Number(document.getElementById("distance").value);
+    let electricity = Number(document.getElementById("electricity").value);
+    let shopping = Number(document.getElementById("shopping").value);
+
+    if (
+        !Number.isFinite(people) ||
+        !Number.isFinite(distance) ||
+        !Number.isFinite(electricity) ||
+        !Number.isFinite(shopping) ||
+        people < 1 ||
+        distance < 0 ||
+        electricity < 0 ||
+        shopping < 0
+    ) {
+        alert("Please enter valid values.");
+        return;
+    }
+
+    let transport = document.getElementById("transport").value;
+    let diet = document.getElementById("diet").value;
+    let shoppingStyle = document.getElementById("shoppingStyle").value;
+
+    let transportEmission =
+        distance * 52 * factors.transport[transport] / 1000;
+
+    let dietEmission =
+        factors.diet[diet] * 365 / 1000;
+
+    let electricityEmission =
+        electricity * 12 * factors.electricity / people / 1000;
+
+    let shoppingEmission =
+        shopping * 12 * factors.shopping *
+        factors.shoppingStyle[shoppingStyle];
+
+    emissions = {
+        "Transport": transportEmission,
+        "Diet": dietEmission,
+        "Home Energy": electricityEmission,
+        "Shopping": shoppingEmission
+    };
+
+    totalEmission =
+        transportEmission +
+        dietEmission +
+        electricityEmission +
+        shoppingEmission;
+
+    document.getElementById("total").innerText =
+        totalEmission.toFixed(2);
+
+    document.getElementById("comparison").innerText =
+        "India reference: 2.9 tonnes | Global reference: 6.7 tonnes per person/year.";
+
+    showBreakdown();
+
+    document.getElementById("formSection").style.display = "none";
+    document.getElementById("resultSection").style.display = "block";
+    document.getElementById("planSection").style.display = "none";
+}
+
+function showBreakdown() {
+
+    let html = "";
+    let max = Math.max(...Object.values(emissions), 0.01);
+
+    for (let category in emissions) {
+
+        let amount = emissions[category];
+        let percentage = amount / max * 100;
+
+        html += `
+            <div class="category">
+                <strong>${category}</strong>
+                <div class="bar-container">
+                    <div class="bar" style="width:${percentage}%"></div>
+                </div>
+                <p>${amount.toFixed(2)} Tonnes CO₂e / Year</p>
+            </div>
+        `;
+    }
+
+    document.getElementById("breakdown").innerHTML = html;
+}
+
+function showPlan() {
+
+    let candidates = [
+        {
+            name: "Use Public Transport",
+            description: "Replace solo vehicle journeys with bus, train or carpool.",
+            saving: emissions.Transport * 0.30
+        },
+        {
+            name: "Eat More Plant-Based Food",
+            description: "Replace some meat-heavy meals with vegetables and pulses.",
+            saving: emissions.Diet * 0.20
+        },
+        {
+            name: "Save Electricity",
+            description: "Turn off unused lights and use energy-efficient appliances.",
+            saving: emissions["Home Energy"] * 0.15
+        },
+        {
+            name: "Buy Less and Reuse",
+            description: "Repair products, reuse items and avoid unnecessary shopping.",
+            saving: emissions.Shopping * 0.25
+        },
+        {
+            name: "Walk or Cycle",
+            description: "Choose walking or cycling for short journeys.",
+            saving: emissions.Transport * 0.15
+        },
+        {
+            name: "Use Efficient Cooling",
+            description: "Use air conditioning efficiently and clean appliance filters.",
+            saving: emissions["Home Energy"] * 0.10
+        },
+        {
+            name: "Avoid Food Waste",
+            description: "Plan meals and store food properly.",
+            saving: emissions.Diet * 0.07
+        }
+    ];
+
+    candidates = candidates
+        .filter(item => item.saving > 0)
+        .sort((a,b) => b.saving - a.saving)
+        .slice(0,5);
+
+    let totalSaving = candidates.reduce(
+        (sum,item) => sum + item.saving, 0
+    );
+
+    document.getElementById("saving").innerText =
+        totalSaving.toFixed(2);
+
+    let html = "";
+
+    candidates.forEach((item,index) => {
+        html += `
+            <li>
+                <strong>${index+1}. ${item.name}</strong>
+                <p>${item.description}</p>
+                <p style="color:#176b4a;font-weight:bold;">
+                    Estimated saving: ${item.saving.toFixed(2)} tonnes/year
+                </p>
+            </li>
+        `;
+    });
+
+    document.getElementById("actions").innerHTML = html;
+
+    document.getElementById("resultSection").style.display = "none";
+    document.getElementById("planSection").style.display = "block";
+}
+
+function editDetails() {
+    document.getElementById("resultSection").style.display = "none";
+    document.getElementById("formSection").style.display = "block";
+}
+
+function backToReport() {
+    document.getElementById("planSection").style.display = "none";
+    document.getElementById("resultSection").style.display = "block";
+}
+
+function restart() {
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
